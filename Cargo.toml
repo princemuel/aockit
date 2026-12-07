@@ -1,19 +1,38 @@
 #:schema https://www.schemastore.org/cargo.json
 
 [package]
-name         = "aockit"
-version      = "0.1.0"
-edition      = "2024"
-rust-version = "1.100"
-repository   = "https://github.com/princemuel/aockit/"
-license      = "MIT OR Apache-2.0"
+name        = "aockit"
+version     = "0.1.0"
+edition     = "2024"
+description = "The language-agnostic Advent of Code command-line companion"
+repository  = "https://github.com/princemuel/aockit/"
+license     = "MIT OR Apache-2.0"
+
+[features]
+man = ["dep:clap_mangen"]  # adds the `aoc man` subcommand.
+
+[lib]
+name = "aoc"
+path = "src/lib.rs"
+
+[[bin]]
+name = "aoc"
+path = "src/main.rs"
 
 [dependencies]
-clap       = "4"
-# colored    = "3"
-# rand       = "0.10"
-serde      = "1"
-serde_json = "1"
+clap          = { version = "4", features = ["derive", "env", "wrap_help"] }
+clap_complete = { version = "4" }
+clap_mangen   = { version = "0.3", optional = true }
+jiff          = { version = "1", features = ["serde"] }
+secrecy       = "0.10"
+serde         = { version = "1", features = ["derive"] }
+serde_json    = "1"
+thiserror     = "2"
+
+[dev-dependencies]
+assert_cmd = "2"
+predicates = "3"
+tempfile   = "3"
 
 [lints.clippy]
 # Groups (priority -1 so every individual entry below overrides them)
@@ -28,7 +47,7 @@ must_use_candidate       = "allow"
 # match_same_arms          = "allow"
 # missing_errors_doc       = "allow"
 # missing_panics_doc       = "allow"
-# similar_names            = "allow"
+similar_names            = "allow"
 too_many_lines           = "allow"
 
 # Deny: undefined behaviour or silent miscompilation
@@ -69,6 +88,7 @@ set_contains_or_insert            = "warn"
 significant_drop_in_scrutinee     = "warn"
 single_option_map                 = "warn"
 string_lit_as_bytes               = "warn"
+struct_excessive_bools            = "allow"
 too_long_first_doc_paragraph      = "warn"
 trailing_empty_array              = "warn"
 trait_duplication_in_bounds       = "warn"
@@ -95,7 +115,7 @@ else_if_without_else              = "warn"
 empty_drop                        = "warn"
 empty_enum_variants_with_brackets = "warn"
 empty_structs_with_brackets       = "warn"
-error_impl_error                  = "warn"
+# error_impl_error                  = "warn"
 filetype_is_file                  = "warn"
 get_unwrap                        = "warn"
 if_then_some_else_none            = "warn"
@@ -118,12 +138,10 @@ rc_mutex                          = "warn"
 renamed_function_params           = "warn"
 rest_pat_in_fully_bound_structs   = "warn"
 same_name_method                  = "warn"
-std_instead_of_alloc              = "warn"
-std_instead_of_core               = "warn"
 string_add                        = "warn"
 string_lit_chars_any              = "warn"
 string_slice                      = "warn"
-tests_outside_test_module         = "warn"
+# tests_outside_test_module         = "warn"
 todo                              = "warn"
 try_err                           = "warn"
 undocumented_unsafe_blocks        = "warn"
@@ -158,9 +176,8 @@ unsafe_op_in_unsafe_fn = "deny"
 ambiguous_negative_literals   = "warn"
 deref_into_dyn_supertrait     = "warn"
 impl_trait_redundant_captures = "warn"
-let_underscore_drop           = "warn"
+let_underscore_drop           = "allow"
 meta_variable_misuse          = "warn"
-missing_debug_implementations = "warn"
 non_ascii_idents              = "warn"
 redundant_imports             = "warn"
 redundant_lifetimes           = "warn"
@@ -191,6 +208,6 @@ debug     = false
 [profile.release]
 opt-level     = 3  # "s" or "z" on flash-limited rv32 MCUs
 strip         = "symbols"
-lto           = "fat"
-panic         = "abort"
+lto           = "thin"
+panic         = "unwind"  # allows the panic hook to exit 1 and database transactions roll back.
 codegen-units = 1
